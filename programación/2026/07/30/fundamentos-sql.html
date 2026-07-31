@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fundamentos de SQL | TheRedWolf Blog</title>
+    <link rel="icon" type="image/png" href="/assets/img/static/favico.png">
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="/assets/css/post.css">
+    <link rel="stylesheet" href="/assets/css/syntax.css">
+    <link rel="stylesheet" href="/assets/css/toc.css">
+
+    <meta name="description" content="Entiende los fundamentos basicos de las bases de datos y de las consultas.">
+    <meta name="author" content="TheRedWolf">
+</head>
+<body>
+
+     <!-- ═══════════════════════════════
+         HEADER
+    ═══════════════════════════════ -->
+<head>
+    <link rel="stylesheet" href="/assets/css/header.css">
+</head>
+<header class="site-header">
+
+    <!-- Logo → inicio -->
+    <a href="/" class="header-logo" title="Inicio">
+        <img src="/assets/img/static/favico.png" alt="TheRedWolf logo">
+    </a>
+
+    <!-- Título y subtítulo centrados -->
+    <div class="header-center">
+        <h1>TheRedWolf Blog</h1>
+        <p><i>"Cada día hay algo nuevo que aprender"</i></p>
+    </div>
+
+    <!-- Enlace Sobre mí arriba derecha -->
+    <a href="/sobre-mi/" class="header-sobre-mi">Sobre mí</a>
+
+</header>
+
+
+    <!-- ═══════════════════════════════
+         LAYOUT PRINCIPAL: sidebar + contenido
+    ═══════════════════════════════ -->
+    <div class="post-layout">
+
+        <!-- ── SIDEBAR ── -->
+        <aside class="post-sidebar">
+            <div class="sidebar-inner">
+                <p class="sidebar-label">// Secciones</p>
+                <nav class="toc" id="toc">
+                    <!-- Generado dinámicamente por JS leyendo h1-h4 del contenido -->
+                </nav>
+            </div>
+        </aside>
+
+        <!-- ── CONTENIDO ── -->
+        <main class="post-main">
+
+            <!-- Cabecera del post: título + fecha -->
+            <div class="post-header-box" id="post-top">
+                <h1 class="post-title-main">Fundamentos de SQL</h1>
+                <span class="post-date">30 de July, 2026</span>
+            </div>
+
+            <!-- Cuerpo renderizado desde Markdown -->
+            <article class="post-content" id="post-content">
+                <h1 id="fundamentos-de-sql">Fundamentos de SQL</h1>
+
+<p>En cuanto a seguridad web, las inyeciones SQL son una de las vulnerbilidades más comúnes que existen ya sea debido a una falta de mantenimiento a un código antiguo, descuido en programar las consultas, errores que no se esperan por parte del usuario, entre otras variantes aún por existir.</p>
+
+<p>Antes de siquiera intentar aplicar una inyeción SQL, vale la pena estudiar las bases de cómo funciona una báse de datos. Yo cubriré lo más fundamental y superficial sobre SQL, tratando de evitar temas de funcionalidad interna como las llaves, relaciónes y demás.</p>
+
+<p>Si ya tienes conocimientos de SQL, puedes saltarte este artículo y continuar con el artículo de <code class="language-plaintext highlighter-rouge">Inyeciones SQL: Ataques basadas en error</code>; en caso que seas un principiante, te recomiendo que te quedes y también experimentes por cuenta propia. Crea bases de datos, inseta datos y juega con ella. Entre más práctica tengas realizando consultas y veas de primera mano como funciona SQL, vas a poder dominar y entender con mayor fácilidad los diferentes tipos de ataques que existen.</p>
+
+<h1 id="qué-es-sql">¿Qué es SQL?</h1>
+
+<p>SQL (Lenguaje de Consulta Estructurada) es un lengueje de programación estándar utilizado para administrar bases de datos relaciones. Permite el procesamiento de grandes cantidades de información mediante código llamado consultas.</p>
+
+<p>Las consultas, también llamdas <code class="language-plaintext highlighter-rouge">query</code>, permite consultar información mediante la normativa <strong>CRUD (Create, Read, Update, Delete)</strong> establecida por la cominudad, la cual, indica que la información puede ser <strong>Creada</strong>, <strong>Leída</strong>, <strong>Actualizada (Editarla)</strong> y <strong>Eliminarla</strong>.</p>
+
+<p>Cabe recarlar que normalmente las bases de datos SQL suele usarse como un servidor, es decir, debe existir un servicio en una máquina que ofresca el servidor SQL. Podemos encontrar varias variantes de servicios como MySQL, MariaDB, PostgreSQL o SQL Server. También existe una variante más ligera llamada SQLite, éste solo opera mediante un archivo en vez de usar un servicio.</p>
+
+<h1 id="analogía-de-la-tienda-en-línea">Analogía de la tienda en línea</h1>
+
+<p>Para entenderlo mejor, vamos a apoyarnos en una analogía por el resto del artículo. Vamos a simular a grandes razgos la base de datos de una tienda en línea. Esta tienda decidió tener dos bases de datos aparte, una para los datos de sus productos y otra para con los datos de sus clientes. En un principio es un mal diseño pero vamos a conservarlo así solo para fines didácticos. Vamos a ir analizando la estuctura que deberían tener ambas bases de datos presentando los conceptos básicos de ellos.</p>
+
+<h1 id="preparación-del-entorno-de-pruebas">Preparación del Entorno de Pruebas</h1>
+
+<p>Para realizar algunas demostraciones y prácticas, recomendaría preparar un entorno de pruebas para que ustedes puedan ejecutar los comandos y experimentar por su cuenta. Te voy a guiar para que puedas instalar el servicio MySQL en Linux y te dejaré un código para que puedas copiar y pegar en la terminal y así crear tus bases de datos de prueba.</p>
+
+<p>Es importante recalcar que no me voy a enfocar en cómo construir una base de datos, tablas o cómo insertar información; planearé hacer otro artículo aparte.</p>
+
+<h2 id="instalación-de-mysql-en-linux">Instalación de MySQL en Linux</h2>
+
+<p>Antes de empezar, todos los pasos de instalación solo serán dirigidos para el sistema operativo Linux en la distribución Ubuntu. Si eres de Windows, puedes instalar <code class="language-plaintext highlighter-rouge">XAMP</code>, es un programa que te ayuda a abrir puertos para montar una página web de pruebas, la cual, incluye habilitar el servicio MySQL.</p>
+
+<p>Bien, en Linux abriremos la terminal y vamos a ejecutar el siguiente comando:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>apt update
+<span class="nb">sudo </span>apt <span class="nb">install </span>mysql-server
+
+</code></pre></div></div>
+
+<p>Con este comando primero actualizaremos nuestros repositorios y despues instalaremos el servicio de MySQL.</p>
+
+<p>Una vez instalado, vamos a abrir la terminal de MySQL. Ejecutamos:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>mysql <span class="nt">-u</span> root
+
+</code></pre></div></div>
+
+<p>Nos abrirá directamente una consola de MySQL con el usario <em>root</em>, el usuario con el poder absoluto. Más adelante crearemos un par de bases de datos para ir practicando lo aprendido.</p>
+
+<h2 id="creación-de-las-bases-de-datos-de-prueba">Creación de las bases de datos de prueba</h2>
+
+<p>Siguiendo con la idea de la tienda en línea, vamos a crear dos bases de datos en donde vamos a almacenar los datos de los productos y de los usuarios en dos bases de datos aparte.</p>
+
+<p>Sé que si enfocamos el mismo escenario bajo un contexto serio, puede que el diseño no sea recomendable, pero, quiero que se queden que lo vamos a hacer de esta manera solo por fines didácticos y por un tema que vamos a ver más adelante.</p>
+
+<p>Con la terminal de MySQL abierta, vamos a crear la base de datos <code class="language-plaintext highlighter-rouge">tienda</code> donde vamos a alojar los productos de la tienda. Para ello ejecutamos lo siguiente:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">DATABASE</span> <span class="n">tienda</span><span class="p">;</span> <span class="c1">-- Aquí creamos la base de datos</span>
+<span class="n">USE</span> <span class="n">tienda</span><span class="p">;</span> <span class="c1">-- Selecionamos la base de datos tienda para poder trabajar con ella.</span>
+
+<span class="c1">-- Creamos la tabla productos</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">productos</span> <span class="p">(</span>
+  <span class="n">id</span> <span class="nb">INT</span><span class="p">,</span>
+  <span class="n">nombre</span> <span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">40</span><span class="p">),</span>
+  <span class="n">precio</span> <span class="nb">DECIMAL</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">2</span><span class="p">),</span>
+  <span class="n">descripcion</span> <span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
+  <span class="p">);</span>
+
+<span class="c1">-- Insertamos datos a nuestra tabla productos</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> <span class="n">productos</span> <span class="p">(</span><span class="n">id</span><span class="p">,</span> <span class="n">nombre</span><span class="p">,</span> <span class="n">precio</span><span class="p">,</span> <span class="n">descripcion</span><span class="p">)</span>
+<span class="k">VALUES</span>
+<span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s1">'Refresco de uva'</span><span class="p">,</span> <span class="mi">1</span><span class="p">.</span><span class="mi">50</span><span class="p">,</span> <span class="s1">'Refresco de uva de lata'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s1">'Café Chiapas'</span><span class="p">,</span> <span class="mi">3</span><span class="p">.</span><span class="mi">50</span><span class="p">,</span> <span class="s1">'Café traido desde Chiapas'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s1">'Fresh'</span><span class="p">,</span> <span class="mi">0</span><span class="p">.</span><span class="mi">85</span><span class="p">,</span> <span class="s1">'Botella de agua'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="s1">'Chip chips'</span><span class="p">,</span> <span class="mi">2</span><span class="p">.</span><span class="mi">05</span><span class="p">,</span> <span class="s1">'Bolsa de papas fritas'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s1">'Walace'</span><span class="p">,</span> <span class="mi">4</span><span class="p">.</span><span class="mi">00</span><span class="p">,</span> <span class="s1">'Barra de chocolate'</span><span class="p">);</span>
+
+</code></pre></div></div>
+
+<p>Se debería ejecutar el código sin problemas. Si encuentras algún problema durante la instalación, verifica que el servicio de MySQL esté iniciado y que la instalación se haya realizado correctamente. En caso de que el error persista, consulta la documentación oficial o busca ayuda antes de continuar.</p>
+
+<p>Ahora construyamos la base de datos de los <code class="language-plaintext highlighter-rouge">datos</code>, aquí es donde alojaremos los datos de los clientes</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">DATABASE</span> <span class="n">datos</span><span class="p">;</span> <span class="c1">-- Creamos la base de datos *datos*</span>
+<span class="n">USE</span> <span class="n">tienda</span><span class="p">;</span> <span class="c1">-- Selecionamos la base de datos.</span>
+
+<span class="c1">-- Creamos la tabla usuarios</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">usuarios</span> <span class="p">(</span>
+  <span class="n">id</span> <span class="nb">INT</span><span class="p">,</span>
+  <span class="n">nombre</span> <span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">40</span><span class="p">),</span>
+  <span class="n">apellido</span> <span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">40</span><span class="p">),</span>
+  <span class="n">correo</span> <span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">60</span><span class="p">),</span>
+  <span class="n">contrase</span><span class="err">ñ</span><span class="n">a</span> <span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span>
+  <span class="p">);</span>
+
+<span class="c1">-- Insertamos datos a nuestra tabla usuarios</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> <span class="n">usuarios</span> <span class="p">(</span><span class="n">id</span><span class="p">,</span> <span class="n">nombre</span><span class="p">,</span> <span class="n">apellido</span><span class="p">,</span> <span class="n">correo</span><span class="p">,</span> <span class="n">contrase</span><span class="err">ñ</span><span class="n">a</span><span class="p">)</span>
+<span class="k">VALUES</span>
+<span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s1">'Jorge'</span><span class="p">,</span> <span class="s1">'Mendez'</span><span class="p">,</span> <span class="s1">'jorge8334@mail.com'</span><span class="p">,</span> <span class="s1">'jorgitto'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s1">'Amanda'</span><span class="p">,</span> <span class="s1">'Castellanos'</span><span class="p">,</span> <span class="s1">'amandy44880@mail.com'</span><span class="p">,</span> <span class="s1">'iluvjorge.7-7'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s1">'Maria'</span><span class="p">,</span> <span class="s1">'Beltran'</span><span class="p">,</span> <span class="s1">'marybelly65112@mail.com'</span><span class="p">,</span> <span class="s1">'m4ry_2003*'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="s1">'Damian'</span><span class="p">,</span> <span class="s1">'Lopez'</span><span class="p">,</span> <span class="s1">'damianlopez99037@mail.com'</span><span class="p">,</span> <span class="s1">'damianlopez'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s1">'Fernanda'</span><span class="p">,</span> <span class="s1">'Flores'</span><span class="p">,</span> <span class="s1">'ferr_fl0@mail.com'</span><span class="p">,</span> <span class="s1">'fl0r3z.Fer'</span><span class="p">);</span>
+
+<span class="c1">-- Creamos la tabla empleados</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">empleados</span> <span class="p">(</span>
+  <span class="n">id</span> <span class="nb">INT</span><span class="p">,</span>
+  <span class="n">nombre</span> <span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">40</span><span class="p">),</span>
+  <span class="n">apellido</span> <span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">40</span><span class="p">),</span>
+  <span class="n">correo</span> <span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">60</span><span class="p">),</span>
+  <span class="n">salario</span> <span class="nb">DECIMAL</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span>
+  <span class="p">);</span>
+
+<span class="c1">-- Insertamos datos a nuestra tabla empleados</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> <span class="n">empleados</span> <span class="p">(</span><span class="n">id</span><span class="p">,</span> <span class="n">nombre</span><span class="p">,</span> <span class="n">apellido</span><span class="p">,</span> <span class="n">correo</span><span class="p">,</span> <span class="n">salario</span><span class="p">)</span>
+<span class="k">VALUES</span>
+<span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s1">'Hector'</span><span class="p">,</span> <span class="s1">'Villas'</span><span class="p">,</span> <span class="s1">'villas_hector001@tienda.com'</span><span class="p">,</span>  <span class="mi">10</span><span class="p">.</span><span class="mi">50</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s1">'Sarah'</span><span class="p">,</span> <span class="s1">'Jimenez'</span><span class="p">,</span> <span class="s1">'jimenez_sarah@tienda.com'</span><span class="p">,</span> <span class="mi">12</span><span class="p">.</span><span class="mi">00</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s1">'Karla'</span><span class="p">,</span> <span class="s1">'Vazquez'</span><span class="p">,</span> <span class="s1">'vazquez_karla@tienda.com'</span><span class="p">,</span> <span class="mi">11</span><span class="p">.</span><span class="mi">75</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="s1">'Carlos'</span><span class="p">,</span> <span class="s1">'Villas'</span><span class="p">,</span> <span class="s1">'villas_carlos@tienda.com'</span><span class="p">,</span> <span class="mi">11</span><span class="p">.</span><span class="mi">75</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s1">'Jesus'</span><span class="p">,</span> <span class="s1">'Carrillo'</span><span class="p">,</span> <span class="s1">'carrillo_jesus@tienda.com'</span><span class="p">,</span> <span class="mi">10</span><span class="p">.</span><span class="mi">50</span><span class="p">);</span>
+
+</code></pre></div></div>
+
+<h1 id="estructura-de-las-bases-de-datos">Estructura de las bases de datos</h1>
+
+<h2 id="base-de-datos">Base de datos</h2>
+
+<p>Las bases de datos son las encargadas de almacenar la información que se le proporciona. Siguiendo con la analogía, en esta tienda existen dos bases de datos llamadas <code class="language-plaintext highlighter-rouge">productos</code> y <code class="language-plaintext highlighter-rouge">datos</code>. En la base de datos <code class="language-plaintext highlighter-rouge">tienda</code> solo se va a almacenar la infromación de los porductos de la tienda, mientras que, en la base de datos <code class="language-plaintext highlighter-rouge">datos</code> se almacenarán los datos de los clientes y de los empleados.</p>
+
+<p>El problema de insertar información así sin más en ambas es que no existe un orden. No hay algo que las catalogue o una forma ordenada de consultar los datos. Por ello tenemos las tablas.</p>
+
+<h2 id="tablas">Tablas</h2>
+
+<p>Las tablas, dentro de la base de datos, son los encargados de clasificar y separar su información según el contexto que a los datos se les dá. Las tablas se crean a partir de las necesidades y del tipo de datos que almacene.</p>
+
+<p>Supongamos que en <code class="language-plaintext highlighter-rouge">tienda</code> se van a almacenar datos de los productos como el nombre, el precio y una descripsión; por ser minimalistas. Para ello se crea la tabla llamada <code class="language-plaintext highlighter-rouge">productos</code>.</p>
+
+<p>Mientras que en <code class="language-plaintext highlighter-rouge">datos</code> se van a crear dos tablas, una para almacenar solo información del cliente y otra aparte para la información de los empleados. Aquí se van a crear dos tablas, una llamada <code class="language-plaintext highlighter-rouge">usuarios</code> y otra llamada <code class="language-plaintext highlighter-rouge">empleados</code></p>
+
+<p>Las tablas suelen nombrarlas en relación al tipo de información que se guarda. Los atacantes aprovechan ésto para invetigar más a fondo. No es lo mismo indagar más en la tabla llamada <code class="language-plaintext highlighter-rouge">productos</code>que la tabla llamada <code class="language-plaintext highlighter-rouge">usuarios</code>.</p>
+
+<p><img src="/assets/img/fundamentos-bases-de-datos/ejemplo-tabla.jpg" alt="Ejemplo de una tabla" /></p>
+
+<p>Ejemplo de una tabla en MySQL.</p>
+
+<h2 id="columnas">Columnas</h2>
+
+<p>Las columnas son las encargadas de ordenar la información según el contexto del dato; no puede existir una tabla sin columnas. Estas columnas son manejados por los desarrolladores quienes asignan el tipo de dato que va en cada columna, el tamaño del dato y el nombre de la columna.</p>
+
+<p>Como dije, las columnas solo van a conservar datos según a la columna en donde va a pertenercer. Pongamos un ejemplo. Imaginemos que nuestra tienda en línea va a almacenar los datos de las cuentas de los usuarios. Digamos que la tabla <code class="language-plaintext highlighter-rouge">usuarios</code> va a almacenar los nombres de los usuarios, los correos electrónicos y las contraseñas. Todos los datos deben ir en orden acomodandolos en su respectiva columna; no haría mucho sentido meter una contraseña de un usario en la columna del nombre.</p>
+
+<p><img src="/assets/img/fundamentos-bases-de-datos/columnas.jpg" alt="Columnas" /></p>
+
+<p>Como podemos ver en la tabla, cada dato va en su respectiva columna (representados por los recuadros rojos). Así los datos siempre van ordenados y nunca están fuera de su lugar.</p>
+
+<h2 id="filas">Filas</h2>
+
+<p>Y por último, llegamos a las filas. Las filas, básicamente, representan el conjunto de datos de un registro. Imaginemos que un usuario nuevo quiera registrarse en la tienda. La base de datos terminará recibiendo algo como ésto:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- Registro con id, nombre, correo electrónico y contraseña</span>
+<span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="s1">'Alfredo Pardos'</span><span class="p">,</span> <span class="s1">'freddy8087@mail.com'</span><span class="p">,</span> <span class="s1">'m1-c0ntr4.seg'</span><span class="p">)</span>
+</code></pre></div></div>
+<p><code class="language-plaintext highlighter-rouge">Nota</code>: El <strong>id</strong> se resgistra de forma automática si la tabla fue contruída con esa funcionalidad. El id es un idendificador único siempre presente para poder identificar de manera única a una fila y para relacionar información de una tabla a otra de manera simplificada</p>
+
+<p>A esta entrada de información se le llama registro y las filas se encargan de guardar los registros en orden a las columnas. Cada vez que se añade un nuevo registro se creará una nueva fila por debajo de la ya existente.</p>
+
+<p><img src="/assets/img/fundamentos-bases-de-datos/filas.jpg" alt="Filas" /></p>
+
+<p>Si volvemos a ver la tabla <code class="language-plaintext highlighter-rouge">usuarios</code> podemos ver que en cada fila (representados por los recuadros azúles) tiene la información realacionada con cada usuario. Podemos ver el <strong>id</strong>, el <strong>nombre</strong>, el <strong>correo electronico</strong> y la <strong>contraseña</strong> de cada usuario.</p>
+
+<h1 id="comandos">Comandos</h1>
+
+<p>Como viste anteriormente los comandos SQL pueden ser medianamente entendidos porque son palabras clave en ingles que describen su función. Lo único que cambiaría serían los nombres de la base de datos, las tablas o las columnas. Pero hay más comandos y sentencias que deberías conocer antes de seguir avansando.</p>
+
+<table>
+  <tbody>
+    <tr>
+      <td>Comando</td>
+      <td>Descripción</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">USE</code></td>
+      <td>Indicamos la base de datos que queremos usar</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SELECT</code></td>
+      <td>Sirve para mostrar los datos de vuelta según la sentencia porporcionada</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">FROM</code></td>
+      <td>Se le indica de que tabla se obtendrán los datos</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">WHERE</code></td>
+      <td>Es un comando de condición y comparación que puede se aplicar a cualquier columna</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">*</code></td>
+      <td>Es el selector universal. Se coloca justo despues del comando <strong>SELECT</strong> para indicar que devuelva todo</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">AND</code></td>
+      <td>Es el operador <em>&amp;</em> (y). En este caso, debe ocurrir dos condiciones ciertas para que la condición sea cierta y devuelva la información.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">OR</code></td>
+      <td>Es el operador <em>|</em> (ó). Con este operador solo basta que una de dos condiciones sea cierta para que la operación sea cierta.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NOT</code></td>
+      <td>Es el operador <em>!</em> (no). Este operador contradice una operación lógica. Por ejemplo, si una condición es cierta, el operador lo va a contradecir volviendola falsa.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">UNION</code></td>
+      <td>Este comando permite unir dos consultas <strong>SELECT</strong> siempre y cuando ambas consultas tengan el mismo número de columnas</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ORDER BY</code></td>
+      <td>Permite ordenar los resultados de una consulta según una o varias columnas, ya sea de forma ascendente (ASC) o descendente (DESC).</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">LIMIT</code></td>
+      <td>Limita hasta cierta cantidad de resultados devueltos</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">LIKE</code></td>
+      <td>Muestra los datos arrojados de la consulta bajo ciertos patrones o descripciones de los datos en cuestión</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="referencias-entre-bases-de-datos">Referencias entre bases de datos</h1>
+
+<p>Normalmente, para poder mostrar datos en MySQL: primero, se hace la seleción de la base de datos con el comando <code class="language-plaintext highlighter-rouge">USE</code>; y segundo: se hace uso del comando <code class="language-plaintext highlighter-rouge">SELECT</code> para selecionar y mostrar los datos, algo mas o menos así:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">USE</span> <span class="n">tienda</span><span class="p">;</span>
+<span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">productos</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>Lo que pasa aquí es que estamos aferrados a realizar consultas en esta misma base de datos. Para poner un ejemplo, nosotros sabemos que en <code class="language-plaintext highlighter-rouge">datos</code> tenemos la tabla <code class="language-plaintext highlighter-rouge">empleados</code> y si nosotros tratamos de usar SELECT para mostrar esa tabla, nos va a devolver un error indicando que la tabla que estamos consultando no existe.</p>
+
+<p>Para poder ver la tabla, debemos volver a usar <code class="language-plaintext highlighter-rouge">USE</code> para selecionar la base <code class="language-plaintext highlighter-rouge">datos</code> y poder ver la tabla <code class="language-plaintext highlighter-rouge">empleados</code>. En códgio SQL quedaría así:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">USE</span> <span class="n">datos</span><span class="p">;</span>
+<span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">empleados</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>Resulta ser muy tedioso estar cambiando de bases de datos para consultar las tablas de una a otra. Como solución a ésto, podemos hacer llamado a las distindas bases de datos mediante su referencia. MySQL permite esta acción, la cuál, para usarla solo debemos colocar el nombre de la base de datos a consultar junto con su tabla separado de un punto. La sintaxis sería mas o menos así:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="o">&lt;</span><span class="n">base_de_datos</span><span class="o">&gt;</span><span class="p">.</span><span class="o">&lt;</span><span class="n">tabla</span><span class="o">&gt;</span>
+</code></pre></div></div>
+
+<p>Para nuestro ejemplo anterior, quedaría:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">datos</span><span class="p">.</span><span class="n">empleados</span><span class="p">;</span>
+
+</code></pre></div></div>
+
+<p>Es una forma muy útil para hacer consultas a otras bases de datos cuando nos encontremos con una consulta preconfigurada o queramos ver los datos de una tabla sin estar cambiando de una base de datos a otra.</p>
+
+<h1 id="consultas-con-select">Consultas con SELECT</h1>
+
+<h2 id="selección-de-columnas">Selección de columnas</h2>
+
+<p>Algo impresindible que debemos dominar es cómo realizar consultas. En las imagenes anteriores hemos visto una consulta mas o menos así:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">datos</span><span class="p">.</span><span class="n">usuarios</span><span class="p">;</span>
+
+</code></pre></div></div>
+<p>Si bien la consulta nos devuelve los datos que le solicitamos, no es la más eficiente si solo queremos saber los <strong>correos</strong> y las <strong>contraseñas</strong>. Para ello, podemos reemplazar el <code class="language-plaintext highlighter-rouge">*</code> por los nombres de las columnas que queremos devolver separadas de una coma <code class="language-plaintext highlighter-rouge">,</code>. Nuestra consulta quedaría así:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">correo</span><span class="p">,</span> <span class="n">contrase</span><span class="err">ñ</span><span class="n">a</span> <span class="k">FROM</span> <span class="n">datos</span><span class="p">.</span><span class="n">usuarios</span><span class="p">;</span>
+
+</code></pre></div></div>
+<p><img src="/assets/img/fundamentos-bases-de-datos/select-dos-columnas.jpg" alt="Salida de la consulta" /></p>
+
+<p>Igual, si solo queremos mostrar las contraseñas solo colocamos el nombre de la columna y sería todo.</p>
+
+<h2 id="selección-por-condicionles-y-operadores">Selección por condicionles y operadores</h2>
+
+<p>Ahora imaginemos que nos piden toda la información del empleado <code class="language-plaintext highlighter-rouge">Hector Villa</code>. Aquí lo que tenemos que hacer es una selección exclusiva donde solo nos muestre el registro con la información de dicho empleado.</p>
+
+<p>Para poder hacer ésto, podemos usar la condición <code class="language-plaintext highlighter-rouge">WHERE</code>. <code class="language-plaintext highlighter-rouge">WHERE</code>, es una condicional que permite filtrar los datos mediante una condición otorgada por nosotros hacia una columna. Para nuestro caso, podemos filtrar los datos mediante el nombre o el apellido.</p>
+
+<p>Como solo nos proporcionaron el nombre y apellido, vamos a crear una consulta donde vamos a filtrar por el apellido. Quedaría mas o menos así:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">datos</span><span class="p">.</span><span class="n">empleados</span> <span class="k">WHERE</span> <span class="n">apellido</span><span class="o">=</span><span class="s1">'Villas'</span><span class="p">;</span>
+
+</code></pre></div></div>
+
+<p>Haciendo retrospectiva, estamos selecionando toda la infromación de la base de datos <code class="language-plaintext highlighter-rouge">datos</code> de la tabla <code class="language-plaintext highlighter-rouge">empleados</code> dónde el apellido sea igual a <strong>Villas</strong>. Pero aquí notamos un problema.</p>
+
+<p><img src="/assets/img/fundamentos-bases-de-datos/filtrado-apellido.jpg" alt="Resultado del filtrado 1" /></p>
+
+<p>Notamos que existen dos empleados con el mismo nombre, nostros solo queremos que nos muestre los datos de <strong>Hector</strong>.</p>
+
+<p>Para ello, vamos a aplicar una doble condicional y para ello vamos a usar el operador <code class="language-plaintext highlighter-rouge">AND</code>. El operador <code class="language-plaintext highlighter-rouge">AND</code> nos ayuda a comparar dos condiciones donde a fuerza ambas deben ser verdaderas. La consulta quedaría así:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">datos</span><span class="p">.</span><span class="n">usuarios</span> <span class="k">WHERE</span> <span class="n">apellido</span><span class="o">=</span><span class="s1">'Villas'</span> <span class="k">AND</span> <span class="n">nombre</span><span class="o">=</span><span class="s1">'Hector'</span><span class="p">;</span>
+
+</code></pre></div></div>
+<p><img src="/assets/img/fundamentos-bases-de-datos/doble-condicional.jpg" alt="Doble condicional" /></p>
+
+<p>Ahora solo tenemos los datos de <strong>Hector Villas</strong> tal y como nos lo solicitaron.</p>
+
+<h1 id="conclusión">Conclusión</h1>
+
+<p>Ok, traté de hacer de este artículo lo más ameno posible. Puede que algo se me haya escapado o que no quedó muy claro. Si es el caso, vuelve a leer el artículo o busca con otras fuentes, el objetivo es que no pares y que dejes que tu curiosidad te lleve a conocer algo bastante útil.</p>
+
+<p>Este artículo trata de cubrir lo necesario para entender lo básico de SQL para dirigirlo hacia <code class="language-plaintext highlighter-rouge">Inyecciones SQL</code>; por lo que, se tuvieron que saltar conseptos de cómo construir tablas, cómo insertar datos y demás. En caso que se necesite aprender estos conceptos, ya sea por la resolución de una máquina vulnerable o por otros motivos, sacaré un artículo aparte explicando estos conceptos a fondo.</p>
+
+<p>En todo caso, te agradezco mucho por tomarte tu tiempo en leer este artículo y debes estar orguloso pues ya tienes los conocimeintos suficientes para avansar al siguiente artículo: <code class="language-plaintext highlighter-rouge">Inyeciones SQL: Ataques basadas en error</code> y poder continuar apliando tu conocimiento en la ciberseguridad.</p>
+
+<p>No me despido sin antes decir que:</p>
+
+<blockquote>
+  <p>Cada día, hay algo nuevo que aprender</p>
+</blockquote>
+
+            </article>
+
+        </main>
+
+    </div>
+
+     <!-- ═══════════════════════════════
+         FOOTER
+    ═══════════════════════════════ -->
+<head>
+    <link rel="stylesheet" href="/assets/css/footer.css">
+</head>
+<footer class="site-footer">
+    <p class="site-footer__copy">&copy; 2026 TheRedWolf. Todos los derechos reservados.</p>
+    <p class="site-footer__tagline">Contenido con fines educativos. El hacking mostrado es exclusivamente ético y legal.</p>
+</footer>
+
+    <script src="/assets/js/codeblock.js"></script>
+    <script src="/assets/js/toc.js"></script>
+
+</body>
+</html>
